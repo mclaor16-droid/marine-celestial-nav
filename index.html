@@ -1,14 +1,15 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071522">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Marine Celestial">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="#071522" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="Marine Celestial" name="apple-mobile-web-app-title"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<link href="icon-192.png" rel="apple-touch-icon"/>
 <title>Marine Celestial Nav</title>
 <style>
 :root{color-scheme:dark;--bg:#071522;--panel:#102538;--panel2:#142f45;--line:#28465c;--text:#e9f3fa;--muted:#9bb2c4;--cyan:#56d7f5;--green:#70e0ae;--orange:#ffca76}
@@ -26,32 +27,17 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 <body>
 <header><span class="status">● OFFLINE READY</span><h1>MARINE CELESTIAL NAV</h1><div class="sub">Celestial azimuth · Relative bearing · Compass error</div></header>
 <main>
-<div class="tabs">
-<button class="tab active" data-tab="position">Position</button>
-<button class="tab" data-tab="gyro">Gyro / Compass</button>
-<button class="tab" data-tab="hourly">Prediction</button>
-<button class="tab" data-tab="events">Sun / Moon Events</button>
-</div>
-<section id="position">
-<div class="card"><h2>Celestial body</h2>
-<div class="grid">
-<div class="field full"><label>Object</label><select id="body"><option value="sun">Sun</option><option value="moon">Moon</option><optgroup label="Navigational stars"><option>Sirius</option><option>Canopus</option><option>Arcturus</option><option>Vega</option><option>Capella</option><option>Rigel</option><option>Procyon</option><option>Betelgeuse</option><option>Altair</option><option>Aldebaran</option><option>Spica</option><option>Antares</option><option>Pollux</option><option>Deneb</option><option>Fomalhaut</option></optgroup></select></div>
-<div class="field full"><label>Location / vessel description</label><input id="location" value="Vessel position"></div>
-<div class="field full"><button class="secondary" id="gps" type="button">Use current position (Phone GPS)</button><small class="note" id="gpsStatus">GPS requires location permission and an internet-secured (HTTPS) page. Manual coordinates remain available.</small></div>
-<div class="field"><label>Latitude degrees</label><input id="latDeg" type="number" min="0" max="90" step="1" value="14" inputmode="numeric"></div>
-<div class="field"><label>Latitude minutes</label><input id="latMin" type="number" min="0" max="59.999" step="0.001" value="35.97" inputmode="decimal"></div>
+<div class="tabs"><button class="tab active" data-tab="position">Position</button><button class="tab" data-tab="celestial">Celestial Calculation</button><button class="tab" data-tab="gyro">Gyro / Compass</button><button class="tab" data-tab="events">Sun / Moon Events</button></div>
+<section id="position"><div class="card"><h2>Position &amp; Time of Observation</h2><p class="note">Enter the vessel’s observation position and date/time. These values are used by the celestial calculation, prediction table and Sun/Moon events.</p><div class="grid"><div class="field full"><label>Location / vessel description</label><input id="location" value="Vessel position"/></div><div class="field full"><button class="secondary" id="gps" type="button">Use current position (Phone GPS)</button><small class="note" id="gpsStatus">GPS requires location permission and an internet-secured (HTTPS) page. Manual coordinates remain available.</small></div><div class="field"><label>Latitude degrees</label><input id="latDeg" inputmode="numeric" max="90" min="0" step="1" type="number" value="14"/></div>
+<div class="field"><label>Latitude minutes</label><input id="latMin" inputmode="decimal" max="59.999" min="0" step="0.001" type="number" value="35.97"/></div>
 <div class="field"><label>Latitude hemisphere</label><select id="latHem"><option value="1">N</option><option value="-1">S</option></select></div>
-<div class="field"><label>Longitude degrees</label><input id="lonDeg" type="number" min="0" max="180" step="1" value="120" inputmode="numeric"></div>
-<div class="field"><label>Longitude minutes</label><input id="lonMin" type="number" min="0" max="59.999" step="0.001" value="59.05" inputmode="decimal"></div>
-<div class="field"><label>Longitude hemisphere</label><select id="lonHem"><option value="1">E</option><option value="-1">W</option></select></div>
-<div class="field"><label>Position time basis</label><select id="timeBasis"><option value="UTC">UTC</option><option value="LT" selected>Local Time (LT)</option></select></div>
-<div class="field"><label>Date (selected time basis)</label><input id="date" type="date"></div>
-<div class="field"><label id="timeLabel">Local time (LT)</label><input id="time" type="time" value="12:00"></div>
-<div class="field"><label>UTC offset from GMT (hours)</label><input id="tz" type="number" min="-12" max="14" step="0.25" value="8"></div>
-<div class="field"><label>Ship heading (°T)</label><input id="heading" type="number" min="0" max="359.9" step="0.1" value="90.0" inputmode="decimal"></div>
-</div><div class="btnrow"><button id="calc">Calculate position</button><button class="secondary" id="now">Use current date/time</button></div>
-</div>
-<div class="card"><h2>Celestial solution</h2>
+<div class="field"><label>Longitude degrees</label><input id="lonDeg" inputmode="numeric" max="180" min="0" step="1" type="number" value="120"/></div>
+<div class="field"><label>Longitude minutes</label><input id="lonMin" inputmode="decimal" max="59.999" min="0" step="0.001" type="number" value="59.05"/></div>
+<div class="field"><label>Longitude hemisphere</label><select id="lonHem"><option value="1">E</option><option value="-1">W</option></select></div><div class="field"><label>Position time basis</label><select id="timeBasis"><option value="UTC">UTC</option><option selected="" value="LT">Local Time (LT)</option></select></div>
+<div class="field"><label>Date (selected time basis)</label><input id="date" type="date"/></div>
+<div class="field"><label id="timeLabel">Local time (LT)</label><input id="time" type="time" value="12:00"/></div>
+<div class="field"><label>UTC offset from GMT (hours)</label><input id="tz" max="14" min="-12" step="0.25" type="number" value="8"/></div></div><div class="btnrow"><button class="secondary" id="now">Use current date/time</button></div></div></section>
+<section class="hidden" id="celestial"><div class="card"><h2>Celestial Calculation</h2><div class="grid"><div class="field full"><label>Object</label><select id="body"><option value="sun">Sun</option><option value="moon">Moon</option><optgroup label="Navigational stars"><option>Sirius</option><option>Canopus</option><option>Arcturus</option><option>Vega</option><option>Capella</option><option>Rigel</option><option>Procyon</option><option>Betelgeuse</option><option>Altair</option><option>Aldebaran</option><option>Spica</option><option>Antares</option><option>Pollux</option><option>Deneb</option><option>Fomalhaut</option></optgroup></select></div><div class="field"><label>Ship heading (°T)</label><input id="heading" inputmode="decimal" max="359.9" min="0" step="0.1" type="number" value="90.0"/></div></div><div class="btnrow"><button id="calc">Calculate position</button></div></div><div class="card"><h2>Celestial solution</h2>
 <div class="hero"><div class="resultgrid" style="flex:1">
 <div class="metric"><span>TRUE AZIMUTH</span><strong id="az">—</strong><small>° True</small></div>
 <div class="metric"><span>ALTITUDE</span><strong id="alt">—</strong><small>° apparent horizon not corrected</small></div>
@@ -59,18 +45,23 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 <div class="metric"><span>MOON ILLUMINATION</span><strong id="illum">—</strong><small>Approximate</small></div>
 </div><div class="compass"><span class="nlabel n">N</span><span class="nlabel e">E</span><span class="nlabel s">S</span><span class="nlabel w">W</span><div class="needle" id="needle"></div><div class="center"></div></div></div>
 <p class="note" id="visibility">Enter observation data and calculate.</p>
+</div><div class="card"><h2>Celestial prediction</h2><p class="note">Generate 20 consecutive predictions for the selected celestial body using the Position &amp; Time of Observation tab. The start time defaults to the observation time. Output always displays UTC date and time.</p>
+<div class="grid">
+<div class="field"><label id="predStartLabel">Prediction start time (LT)</label><input id="predStart" type="time" value="12:00"/></div>
+<div class="field"><label>Interval (minutes)</label><input id="predInterval" inputmode="numeric" max="1440" min="1" step="1" type="number" value="5"/></div>
 </div>
-</section>
-<section id="gyro" class="hidden">
+<div class="btnrow"><button id="makeTable">Calculate 20 predictions</button></div>
+<div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>UTC date / time (GMT)</th><th>Azimuth °T</th><th>Altitude °</th></tr></thead><tbody id="hourRows"><tr><td colspan="3" style="text-align:left">Set start time and interval, then calculate.</td></tr></tbody></table></div>
+<p class="note">Default: 5-minute interval, 20 prediction lines. Change the interval to suit your planning requirement.</p></div></section><section class="hidden" id="gyro">
 <div class="card"><h2>Manual gyro / compass calculation</h2><p class="note">Enter the vessel's Gyro Heading and Magnetic Heading to obtain the gyro-to-magnetic correction. Enter the observed True Bearing and Compass Bearing, plus variation.</p>
 <div class="grid">
-<div class="field"><label>Gyro Heading (°G)</label><input id="gyroHeading" type="number" min="0" max="359.9" step="0.1" placeholder="e.g. 130.0" inputmode="decimal"></div>
-<div class="field"><label>Magnetic Heading (°M)</label><input id="magHeading" type="number" min="0" max="359.9" step="0.1" placeholder="e.g. 127.0" inputmode="decimal"></div>
-<div class="field"><label>True Bearing (°T)</label><input id="manualTrue" type="number" min="0" max="359.9" step="0.1" placeholder="e.g. 132.0" inputmode="decimal"></div>
-<div class="field"><label>Compass Bearing (°C)</label><input id="compass" type="number" min="0" max="359.9" step="0.1" placeholder="e.g. 125.0" inputmode="decimal"></div>
-<div class="field"><label>Variation magnitude (°)</label><input id="variation" type="number" min="0" max="180" step="0.1" placeholder="e.g. 3.0" inputmode="decimal"></div>
+<div class="field"><label>Gyro Heading (°G)</label><input id="gyroHeading" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 130.0" step="0.1" type="number"/></div>
+<div class="field"><label>Magnetic Heading (°M)</label><input id="magHeading" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 127.0" step="0.1" type="number"/></div>
+<div class="field"><label>True Bearing (°T)</label><input id="manualTrue" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 132.0" step="0.1" type="number"/></div>
+<div class="field"><label>Compass Bearing (°C)</label><input id="compass" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 125.0" step="0.1" type="number"/></div>
+<div class="field"><label>Variation magnitude (°)</label><input id="variation" inputmode="decimal" max="180" min="0" placeholder="e.g. 3.0" step="0.1" type="number"/></div>
 <div class="field"><label>Variation direction</label><select id="varDir"><option value="1">East</option><option value="-1">West</option></select></div>
-</div><div class="btnrow"><button id="calcError">Calculate</button><button id="clearError" class="secondary">Clear</button></div></div>
+</div><div class="btnrow"><button id="calcError">Calculate</button><button class="secondary" id="clearError">Clear</button></div></div>
 <div class="card"><h2>Calculation results</h2><div class="resultgrid">
 <div class="metric"><span>GYRO-TO-MAGNETIC CORRECTION</span><strong id="gyroErr">—</strong><small>Magnetic Heading − Gyro Heading</small></div>
 <div class="metric"><span>MAGNETIC BEARING</span><strong id="magBearing">—</strong><small>True Bearing + Gyro-to-Magnetic Correction</small></div>
@@ -78,25 +69,14 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 <div class="metric"><span>DEVIATION</span><strong id="devErr">—</strong><small>Compass Error − Variation</small></div>
 </div><p class="note warning">East variation is treated as positive and West as negative. Angular corrections are displayed as signed values (East positive / West negative); magnetic bearing is normalized to 000.0°–359.9°. Confirm the sign convention and method against your vessel's approved procedures before operational use.</p></div>
 </section>
-<section id="hourly" class="hidden">
-<div class="card"><h2>Celestial prediction</h2><p class="note">Generate 20 consecutive predictions. Choose UTC or Local Time (LT) on the Position tab. When LT is selected, enter the ship's UTC/GMT offset; when UTC is selected, the offset is disabled. Prediction output always displays UTC date and time.</p>
-<div class="grid">
-<div class="field"><label id="predStartLabel">Prediction start time (LT)</label><input id="predStart" type="time" value="12:00"></div>
-<div class="field"><label>Interval (minutes)</label><input id="predInterval" type="number" min="1" max="1440" step="1" value="5" inputmode="numeric"></div>
-</div>
-<div class="btnrow"><button id="makeTable">Calculate 20 predictions</button></div>
-<div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>UTC date / time (GMT)</th><th>Azimuth °T</th><th>Altitude °</th></tr></thead><tbody id="hourRows"><tr><td colspan="3" style="text-align:left">Set start time and interval, then calculate.</td></tr></tbody></table></div>
-<p class="note">Default: 5-minute interval, 20 prediction lines. Change the interval to suit your planning requirement.</p></div>
-</section>
 <div class="footer">For training and planning only. This is not certified navigation software. The current star catalogue uses approximate fixed J2000 coordinates; lunar calculations are low precision. No refraction, lunar parallax, semidiameter, dip, sextant corrections, proper motion or precession corrections are applied. Always verify with an approved Nautical Almanac and vessel procedures.</div>
-
-<section id="events" class="hidden">
+<section class="hidden" id="events">
 <div class="card">
-<h2>Sunrise, Sunset & Twilight</h2>
+<h2>Sunrise, Sunset &amp; Twilight</h2>
 <p class="note">Calculated for the coordinates currently entered on the Position tab. Uses the selected date and UTC/LT time basis. Sunrise/sunset use an approximate apparent solar altitude of −0.833°; nautical twilight uses −12°.</p>
-<div class="field"><label>Event date follows Position tab date</label><input id="eventDateDisplay" type="text" readonly value="Use date from Position tab"></div>
-<button id="calcEvents" type="button">Calculate Sun & Moon Events</button>
-<div id="eventStatus" class="note">Enter or obtain your current position, then calculate events.</div>
+<div class="field"><label>Event date follows Position tab date</label><input id="eventDateDisplay" readonly="" type="text" value="Use date from Position tab"/></div>
+<button id="calcEvents" type="button">Calculate Sun &amp; Moon Events</button>
+<div class="note" id="eventStatus">Enter or obtain your current position, then calculate events.</div>
 <div class="grid">
 <div class="field"><label>Sunrise (UTC / GMT)</label><strong id="sunriseUTC">—</strong><small id="sunriseLT"></small></div>
 <div class="field"><label>Sunset (UTC / GMT)</label><strong id="sunsetUTC">—</strong><small id="sunsetLT"></small></div>
@@ -167,7 +147,7 @@ function hourly(){try{
   }
   $('hourRows').innerHTML=rows;
 }catch(e){alert(e.message)}}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['position','gyro','hourly','events'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['position','celestial','gyro','events'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))}));
 
 function decimalToDMM(value,degId,minId,hemId){
   const abs=Math.abs(value),degrees=Math.floor(abs),minutes=(abs-degrees)*60;
@@ -261,8 +241,8 @@ function updateTimeBasis(){
 $('calc').onclick=calculate;$('calcError').onclick=errors;$('clearError').onclick=clearErrors;$('makeTable').onclick=hourly;
 $('time').addEventListener('change',()=>{$('predStart').value=$('time').value});
 $('timeBasis').addEventListener('change',updateTimeBasis);
-$('now').onclick=()=>{let d=new Date(),off=-d.getTimezoneOffset()/60,local=new Date(d.getTime()-d.getTimezoneOffset()*60000);$('timeBasis').value='LT';$('date').value=local.toISOString().slice(0,10);$('time').value=local.toISOString().slice(11,16);$('predStart').value=$('time').value;$('tz').value=off;updateTimeBasis();calculate()};
-let n=new Date(),local=new Date(n.getTime()-n.getTimezoneOffset()*60000);$('date').value=local.toISOString().slice(0,10);updateTimeBasis();
+$('now').onclick=()=>{let d=new Date(),off=-d.getTimezoneOffset()/60,local=new Date(d.getTime()-d.getTimezoneOffset()*60000);$('timeBasis').value='LT';$('date').value=local.toISOString().slice(0,10);$('time').value=local.toISOString().slice(11,16);$('predStart').value=$('time').value;$('tz').value=off;updateTimeBasis()};
+let n=new Date(),local=new Date(n.getTime()-n.getTimezoneOffset()*60000);$('date').value=local.toISOString().slice(0,10);$('predStart').value=$('time').value;updateTimeBasis();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 calculate();
 </script>
