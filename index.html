@@ -62,20 +62,21 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 </div>
 </section>
 <section id="gyro" class="hidden">
-<div class="card"><h2>Compass observation</h2><p class="note">Step 1: Calculate the celestial True Azimuth on the Position tab. Step 2: Return here and enter the observed gyro and magnetic compass bearings. You may instead type a True bearing below.</p>
+<div class="card"><h2>Manual gyro / compass calculation</h2><p class="note">Enter the vessel's Gyro Heading and Magnetic Heading to obtain the gyro-to-magnetic correction. Enter the observed True Bearing and Compass Bearing, plus variation.</p>
 <div class="grid">
-<div class="field"><label>True bearing (°T)</label><input id="manualTrue" type="number" min="0" max="359.9" step="0.1" placeholder="Use calculated" inputmode="decimal"></div>
-<div class="field"><label>Gyro bearing (°G)</label><input id="gyro" type="number" min="0" max="359.9" step="0.1" value="132.0" inputmode="decimal"></div>
-<div class="field"><label>Magnetic compass bearing (°C)</label><input id="compass" type="number" min="0" max="359.9" step="0.1" value="130.0" inputmode="decimal"></div>
-<div class="field"><label>Variation magnitude (°)</label><input id="variation" type="number" min="0" max="180" step="0.1" value="3.0" inputmode="decimal"></div>
-<div class="field full"><label>Variation direction</label><select id="varDir"><option value="1">East</option><option value="-1">West</option></select></div>
-</div><div class="btnrow"><button id="calcError">Calculate compass errors</button></div></div>
-<div class="card"><h2>Error results</h2><div class="resultgrid">
-<div class="metric"><span>GYRO ERROR</span><strong id="gyroErr">—</strong><small>True bearing − gyro bearing</small></div>
-<div class="metric"><span>COMPASS ERROR</span><strong id="compErr">—</strong><small>True bearing − compass bearing</small></div>
-<div class="metric"><span>DEVIATION</span><strong id="devErr">—</strong><small>Compass error − variation</small></div>
-<div class="metric"><span>VARIATION</span><strong id="varOut">—</strong><small>Entered value</small></div>
-</div><p class="note warning">Sign convention: East positive, West negative. Confirm the convention and calculations against your vessel's approved compass procedures and deviation card.</p></div>
+<div class="field"><label>Gyro Heading (°G)</label><input id="gyroHeading" type="number" min="0" max="359.9" step="0.1" placeholder="e.g. 130.0" inputmode="decimal"></div>
+<div class="field"><label>Magnetic Heading (°M)</label><input id="magHeading" type="number" min="0" max="359.9" step="0.1" placeholder="e.g. 127.0" inputmode="decimal"></div>
+<div class="field"><label>True Bearing (°T)</label><input id="manualTrue" type="number" min="0" max="359.9" step="0.1" placeholder="e.g. 132.0" inputmode="decimal"></div>
+<div class="field"><label>Compass Bearing (°C)</label><input id="compass" type="number" min="0" max="359.9" step="0.1" placeholder="e.g. 125.0" inputmode="decimal"></div>
+<div class="field"><label>Variation magnitude (°)</label><input id="variation" type="number" min="0" max="180" step="0.1" placeholder="e.g. 3.0" inputmode="decimal"></div>
+<div class="field"><label>Variation direction</label><select id="varDir"><option value="1">East</option><option value="-1">West</option></select></div>
+</div><div class="btnrow"><button id="calcError">Calculate</button><button id="clearError" class="secondary">Clear</button></div></div>
+<div class="card"><h2>Calculation results</h2><div class="resultgrid">
+<div class="metric"><span>GYRO-TO-MAGNETIC CORRECTION</span><strong id="gyroErr">—</strong><small>Magnetic Heading − Gyro Heading</small></div>
+<div class="metric"><span>MAGNETIC BEARING</span><strong id="magBearing">—</strong><small>True Bearing + Gyro-to-Magnetic Correction</small></div>
+<div class="metric"><span>COMPASS ERROR</span><strong id="compErr">—</strong><small>Magnetic Bearing − Compass Bearing</small></div>
+<div class="metric"><span>DEVIATION</span><strong id="devErr">—</strong><small>Compass Error − Variation</small></div>
+</div><p class="note warning">East variation is treated as positive and West as negative. Angular corrections are displayed as signed values (East positive / West negative); magnetic bearing is normalized to 000.0°–359.9°. Confirm the sign convention and method against your vessel's approved procedures before operational use.</p></div>
 </section>
 <section id="hourly" class="hidden">
 <div class="card"><h2>Celestial prediction</h2><p class="note">Generate 20 consecutive predictions. Choose UTC or Local Time (LT) on the Position tab. When LT is selected, enter the ship's UTC/GMT offset; when UTC is selected, the offset is disabled. Prediction output always displays UTC date and time.</p>
@@ -136,13 +137,23 @@ function oneDecimal(value){return /^\d+(\.\d)?$/.test(String(value).trim())}
 function signedDelta(a,b){return norm(a-b+180)-180}
 function signed(x){let a=signedDelta(x,0);return `${Math.abs(a).toFixed(1)}° ${a>=0?'E':'W'}`}
 function errors(){
-  const trueText=$('manualTrue').value.trim(), gyroText=$('gyro').value.trim(), compassText=$('compass').value.trim(), variationText=$('variation').value.trim();
-  const t=trueText===''?lastAz:Number(trueText), g=Number(gyroText), c=Number(compassText), variation=Number(variationText), v=variation*Number($('varDir').value);
-  if(t===null||!Number.isFinite(t)){alert('First calculate the celestial position on the Position tab, or enter a True bearing (°T) here.');return}
-  if(gyroText===''||compassText===''||variationText===''||!Number.isFinite(g)||!Number.isFinite(c)||!Number.isFinite(variation)||g<0||g>=360||c<0||c>=360||variation<0||variation>180||!oneDecimal(gyroText)||!oneDecimal(compassText)||!oneDecimal(variationText)||(trueText!==''&&(!oneDecimal(trueText)||Number(trueText)<0||Number(trueText)>=360))){alert('Enter gyro and compass bearings from 0.0 to 359.9°, and variation from 0.0 to 180.0°, with no more than one decimal place.');return}
-  const ge=signedDelta(t,g), ce=signedDelta(t,c), dev=signedDelta(ce,v);
-  $('gyroErr').textContent=signed(ge); $('compErr').textContent=signed(ce); $('devErr').textContent=signed(dev); $('varOut').textContent=signed(v);
+  const ghText=$('gyroHeading').value.trim(), mhText=$('magHeading').value.trim(), trueText=$('manualTrue').value.trim(), compassText=$('compass').value.trim(), variationText=$('variation').value.trim();
+  const gh=Number(ghText), mh=Number(mhText), t=Number(trueText), c=Number(compassText), variation=Number(variationText), v=variation*Number($('varDir').value);
+  const validBearing=x=>Number.isFinite(x)&&x>=0&&x<360;
+  if(ghText===''||mhText===''||trueText===''||compassText===''||variationText===''||!validBearing(gh)||!validBearing(mh)||!validBearing(t)||!validBearing(c)||!Number.isFinite(variation)||variation<0||variation>180||![ghText,mhText,trueText,compassText,variationText].every(oneDecimal)){
+    alert('Enter Gyro Heading, Magnetic Heading, True Bearing and Compass Bearing from 0.0° to 359.9°, and Variation from 0.0° to 180.0°, with no more than one decimal place.');return;
+  }
+  const correction=signedDelta(mh,gh);
+  const magnetic=norm(t+correction);
+  const ce=signedDelta(magnetic,c);
+  const dev=signedDelta(ce,v);
+  $('gyroErr').textContent=signed(correction);
+  $('magBearing').textContent=magnetic.toFixed(1)+'°';
+  $('compErr').textContent=signed(ce);
+  $('devErr').textContent=signed(dev);
 }
+function clearErrors(){['gyroHeading','magHeading','manualTrue','compass','variation'].forEach(id=>$(id).value='');$('gyroErr').textContent='—';$('magBearing').textContent='—';$('compErr').textContent='—';$('devErr').textContent='—';}
+
 function hourly(){try{
   const dateText=$('date').value, startText=$('predStart').value, intervalText=$('predInterval').value.trim(), off=selectedOffset();
   if(!dateText||!startText||intervalText==='')throw Error('Enter prediction date, start time and interval.');
@@ -247,7 +258,7 @@ function updateTimeBasis(){
   $('timeLabel').textContent=utc?'UTC time':'Local time (LT)';
   $('predStartLabel').textContent=utc?'Prediction start time (UTC)':'Prediction start time (LT)';
 }
-$('calc').onclick=calculate;$('calcError').onclick=errors;$('makeTable').onclick=hourly;
+$('calc').onclick=calculate;$('calcError').onclick=errors;$('clearError').onclick=clearErrors;$('makeTable').onclick=hourly;
 $('time').addEventListener('change',()=>{$('predStart').value=$('time').value});
 $('timeBasis').addEventListener('change',updateTimeBasis);
 $('now').onclick=()=>{let d=new Date(),off=-d.getTimezoneOffset()/60,local=new Date(d.getTime()-d.getTimezoneOffset()*60000);$('timeBasis').value='LT';$('date').value=local.toISOString().slice(0,10);$('time').value=local.toISOString().slice(11,16);$('predStart').value=$('time').value;$('tz').value=off;updateTimeBasis();calculate()};

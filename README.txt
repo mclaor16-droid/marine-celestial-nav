@@ -23,3 +23,10 @@ Gyro error = true azimuth minus gyro bearing; compass error = true azimuth minus
 Update v3: Latitude and longitude are entered as degrees + decimal minutes + hemisphere (N/S, E/W). Gyro, magnetic compass, true bearing, variation and ship heading inputs support up to one decimal place.
 
 Update v4: Replaced the hourly table with a configurable 20-line celestial prediction. Default interval is 5 minutes; start time follows the Position tab local time when changed.
+
+Update v8: Rebuilt the Gyro / Compass tab for fully manual inputs and the requested formulas:
+- Gyro Error (Total Error) = True Bearing − Gyro Bearing
+- Magnetic Bearing = True Bearing − Variation
+- Compass Error = Gyro Bearing − Compass Bearing
+- Deviation = Compass Error − Variation
+East variation is positive and West variation is negative. Angular errors are displayed signed (East positive / West negative); magnetic bearing is normalized to 000.0°–359.9°.
