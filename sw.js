@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='compass-deck-v20';
+const CACHE='compass-deck-v22';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 
 self.addEventListener('install', event => {
