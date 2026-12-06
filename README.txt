@@ -2,7 +2,7 @@ MARINE CELESTIAL NAVIGATION - VERSION 10
 
 This package contains the offline-capable Marine Celestial Navigation PWA.
 
-Version 10 interface refinements:
+Version 11 interface refinements:
 - Position tab contains vessel position and time/date of observation.
 - Celestial Calculation tab contains celestial body selection, ship heading, calculation results, and the 20-row prediction table below the solution.
 - Prediction tab has been removed; prediction is now part of Celestial Calculation.

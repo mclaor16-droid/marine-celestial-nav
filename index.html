@@ -27,7 +27,7 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 <body>
 <header><span class="status">● OFFLINE READY</span><h1>MARINE CELESTIAL NAV</h1><div class="sub">Celestial azimuth · Relative bearing · Compass error</div></header>
 <main>
-<div class="tabs"><button class="tab active" data-tab="position">Position</button><button class="tab" data-tab="celestial">Celestial Calculation</button><button class="tab" data-tab="gyro">Gyro / Compass</button><button class="tab" data-tab="events">Sun / Moon Events</button></div>
+<div class="tabs"><button class="tab active" data-tab="position">Position</button><button class="tab" data-tab="celestial">Celestial Calculation</button><button class="tab" data-tab="manual">Manual</button><button class="tab" data-tab="events">Sun / Moon Events</button></div>
 <section id="position"><div class="card"><h2>Position &amp; Time of Observation</h2><p class="note">Enter the vessel’s observation position and date/time. These values are used by the celestial calculation, prediction table and Sun/Moon events.</p><div class="grid"><div class="field full"><label>Location / vessel description</label><input id="location" value="Vessel position"/></div><div class="field full"><button class="secondary" id="gps" type="button">Use current position (Phone GPS)</button><small class="note" id="gpsStatus">GPS requires location permission and an internet-secured (HTTPS) page. Manual coordinates remain available.</small></div><div class="field"><label>Latitude degrees</label><input id="latDeg" inputmode="numeric" max="90" min="0" step="1" type="number" value="14"/></div>
 <div class="field"><label>Latitude minutes</label><input id="latMin" inputmode="decimal" max="59.999" min="0" step="0.001" type="number" value="35.97"/></div>
 <div class="field"><label>Latitude hemisphere</label><select id="latHem"><option value="1">N</option><option value="-1">S</option></select></div>
@@ -52,8 +52,8 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 </div>
 <div class="btnrow"><button id="makeTable">Calculate 20 predictions</button></div>
 <div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>UTC date / time (GMT)</th><th>Azimuth °T</th><th>Altitude °</th></tr></thead><tbody id="hourRows"><tr><td colspan="3" style="text-align:left">Set start time and interval, then calculate.</td></tr></tbody></table></div>
-<p class="note">Default: 5-minute interval, 20 prediction lines. Change the interval to suit your planning requirement.</p></div></section><section class="hidden" id="gyro">
-<div class="card"><h2>Manual gyro / compass calculation</h2><p class="note">Enter the vessel's Gyro Heading and Magnetic Heading to obtain the gyro-to-magnetic correction. Enter the observed True Bearing and Compass Bearing, plus variation.</p>
+<p class="note">Default: 5-minute interval, 20 prediction lines. Change the interval to suit your planning requirement.</p></div></section><section class="hidden" id="manual">
+<div class="card"><h2>Manual</h2>
 <div class="grid">
 <div class="field"><label>Gyro Heading (°G)</label><input id="gyroHeading" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 130.0" step="0.1" type="number"/></div>
 <div class="field"><label>Magnetic Heading (°M)</label><input id="magHeading" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 127.0" step="0.1" type="number"/></div>
@@ -63,11 +63,11 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 <div class="field"><label>Variation direction</label><select id="varDir"><option value="1">East</option><option value="-1">West</option></select></div>
 </div><div class="btnrow"><button id="calcError">Calculate</button><button class="secondary" id="clearError">Clear</button></div></div>
 <div class="card"><h2>Calculation results</h2><div class="resultgrid">
-<div class="metric"><span>GYRO-TO-MAGNETIC CORRECTION</span><strong id="gyroErr">—</strong><small>Magnetic Heading − Gyro Heading</small></div>
-<div class="metric"><span>MAGNETIC BEARING</span><strong id="magBearing">—</strong><small>True Bearing + Gyro-to-Magnetic Correction</small></div>
-<div class="metric"><span>COMPASS ERROR</span><strong id="compErr">—</strong><small>Magnetic Bearing − Compass Bearing</small></div>
-<div class="metric"><span>DEVIATION</span><strong id="devErr">—</strong><small>Compass Error − Variation</small></div>
-</div><p class="note warning">East variation is treated as positive and West as negative. Angular corrections are displayed as signed values (East positive / West negative); magnetic bearing is normalized to 000.0°–359.9°. Confirm the sign convention and method against your vessel's approved procedures before operational use.</p></div>
+<div class="metric"><span>GYRO-TO-MAGNETIC CORRECTION</span><strong id="gyroErr">—</strong></div>
+<div class="metric"><span>MAGNETIC BEARING</span><strong id="magBearing">—</strong></div>
+<div class="metric"><span>COMPASS ERROR</span><strong id="compErr">—</strong></div>
+<div class="metric"><span>DEVIATION</span><strong id="devErr">—</strong></div>
+</div></div>
 </section>
 <div class="footer">For training and planning only. This is not certified navigation software. The current star catalogue uses approximate fixed J2000 coordinates; lunar calculations are low precision. No refraction, lunar parallax, semidiameter, dip, sextant corrections, proper motion or precession corrections are applied. Always verify with an approved Nautical Almanac and vessel procedures.</div>
 <section class="hidden" id="events">
@@ -147,7 +147,7 @@ function hourly(){try{
   }
   $('hourRows').innerHTML=rows;
 }catch(e){alert(e.message)}}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['position','celestial','gyro','events'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['position','celestial','manual','events'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))}));
 
 function decimalToDMM(value,degId,minId,hemId){
   const abs=Math.abs(value),degrees=Math.floor(abs),minutes=(abs-degrees)*60;
