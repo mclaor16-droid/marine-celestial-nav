@@ -29,19 +29,26 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 <div class="tabs">
 <button class="tab active" data-tab="position">Position</button>
 <button class="tab" data-tab="gyro">Gyro / Compass</button>
-<button class="tab" data-tab="hourly">Hourly table</button>
+<button class="tab" data-tab="hourly">Prediction</button>
+<button class="tab" data-tab="events">Sun / Moon Events</button>
 </div>
 <section id="position">
 <div class="card"><h2>Celestial body</h2>
 <div class="grid">
 <div class="field full"><label>Object</label><select id="body"><option value="sun">Sun</option><option value="moon">Moon</option><optgroup label="Navigational stars"><option>Sirius</option><option>Canopus</option><option>Arcturus</option><option>Vega</option><option>Capella</option><option>Rigel</option><option>Procyon</option><option>Betelgeuse</option><option>Altair</option><option>Aldebaran</option><option>Spica</option><option>Antares</option><option>Pollux</option><option>Deneb</option><option>Fomalhaut</option></optgroup></select></div>
 <div class="field full"><label>Location / vessel description</label><input id="location" value="Vessel position"></div>
-<div class="field"><label>Latitude (°; S negative)</label><input id="lat" type="number" step="any" value="14.5995"></div>
-<div class="field"><label>Longitude (°; W negative)</label><input id="lon" type="number" step="any" value="120.9842"></div>
-<div class="field"><label>Date</label><input id="date" type="date"></div>
-<div class="field"><label>Local time</label><input id="time" type="time" value="12:00"></div>
-<div class="field"><label>UTC offset (hours)</label><input id="tz" type="number" step="0.25" value="8"></div>
-<div class="field"><label>Ship heading (°T)</label><input id="heading" type="number" step="0.1" value="090"></div>
+<div class="field full"><button class="secondary" id="gps" type="button">Use current position (Phone GPS)</button><small class="note" id="gpsStatus">GPS requires location permission and an internet-secured (HTTPS) page. Manual coordinates remain available.</small></div>
+<div class="field"><label>Latitude degrees</label><input id="latDeg" type="number" min="0" max="90" step="1" value="14" inputmode="numeric"></div>
+<div class="field"><label>Latitude minutes</label><input id="latMin" type="number" min="0" max="59.999" step="0.001" value="35.97" inputmode="decimal"></div>
+<div class="field"><label>Latitude hemisphere</label><select id="latHem"><option value="1">N</option><option value="-1">S</option></select></div>
+<div class="field"><label>Longitude degrees</label><input id="lonDeg" type="number" min="0" max="180" step="1" value="120" inputmode="numeric"></div>
+<div class="field"><label>Longitude minutes</label><input id="lonMin" type="number" min="0" max="59.999" step="0.001" value="59.05" inputmode="decimal"></div>
+<div class="field"><label>Longitude hemisphere</label><select id="lonHem"><option value="1">E</option><option value="-1">W</option></select></div>
+<div class="field"><label>Position time basis</label><select id="timeBasis"><option value="UTC">UTC</option><option value="LT" selected>Local Time (LT)</option></select></div>
+<div class="field"><label>Date (selected time basis)</label><input id="date" type="date"></div>
+<div class="field"><label id="timeLabel">Local time (LT)</label><input id="time" type="time" value="12:00"></div>
+<div class="field"><label>UTC offset from GMT (hours)</label><input id="tz" type="number" min="-12" max="14" step="0.25" value="8"></div>
+<div class="field"><label>Ship heading (°T)</label><input id="heading" type="number" min="0" max="359.9" step="0.1" value="90.0" inputmode="decimal"></div>
 </div><div class="btnrow"><button id="calc">Calculate position</button><button class="secondary" id="now">Use current date/time</button></div>
 </div>
 <div class="card"><h2>Celestial solution</h2>
@@ -55,12 +62,12 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 </div>
 </section>
 <section id="gyro" class="hidden">
-<div class="card"><h2>Compass observation</h2><p class="note">Use the calculated true azimuth from the Position tab, or enter a manually observed true bearing.</p>
+<div class="card"><h2>Compass observation</h2><p class="note">Step 1: Calculate the celestial True Azimuth on the Position tab. Step 2: Return here and enter the observed gyro and magnetic compass bearings. You may instead type a True bearing below.</p>
 <div class="grid">
-<div class="field"><label>True bearing (°T)</label><input id="manualTrue" type="number" step="0.1" placeholder="Use calculated"></div>
-<div class="field"><label>Gyro bearing (°G)</label><input id="gyro" type="number" step="0.1" value="132"></div>
-<div class="field"><label>Magnetic compass bearing (°C)</label><input id="compass" type="number" step="0.1" value="130"></div>
-<div class="field"><label>Variation magnitude (°)</label><input id="variation" type="number" step="0.1" value="3"></div>
+<div class="field"><label>True bearing (°T)</label><input id="manualTrue" type="number" min="0" max="359.9" step="0.1" placeholder="Use calculated" inputmode="decimal"></div>
+<div class="field"><label>Gyro bearing (°G)</label><input id="gyro" type="number" min="0" max="359.9" step="0.1" value="132.0" inputmode="decimal"></div>
+<div class="field"><label>Magnetic compass bearing (°C)</label><input id="compass" type="number" min="0" max="359.9" step="0.1" value="130.0" inputmode="decimal"></div>
+<div class="field"><label>Variation magnitude (°)</label><input id="variation" type="number" min="0" max="180" step="0.1" value="3.0" inputmode="decimal"></div>
 <div class="field full"><label>Variation direction</label><select id="varDir"><option value="1">East</option><option value="-1">West</option></select></div>
 </div><div class="btnrow"><button id="calcError">Calculate compass errors</button></div></div>
 <div class="card"><h2>Error results</h2><div class="resultgrid">
@@ -71,9 +78,35 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 </div><p class="note warning">Sign convention: East positive, West negative. Confirm the convention and calculations against your vessel's approved compass procedures and deviation card.</p></div>
 </section>
 <section id="hourly" class="hidden">
-<div class="card"><h2>Hourly celestial azimuth table</h2><p class="note">Uses selected date, position, UTC offset and selected celestial body. Times shown are ship's local clock time.</p><div class="btnrow"><button id="makeTable">Generate 0000–2300</button></div><div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>Time</th><th>Azimuth °T</th><th>Altitude °</th></tr></thead><tbody id="hourRows"><tr><td colspan="3" style="text-align:left">Generate table to view results.</td></tr></tbody></table></div></div>
+<div class="card"><h2>Celestial prediction</h2><p class="note">Generate 20 consecutive predictions. Choose UTC or Local Time (LT) on the Position tab. When LT is selected, enter the ship's UTC/GMT offset; when UTC is selected, the offset is disabled. Prediction output always displays UTC date and time.</p>
+<div class="grid">
+<div class="field"><label id="predStartLabel">Prediction start time (LT)</label><input id="predStart" type="time" value="12:00"></div>
+<div class="field"><label>Interval (minutes)</label><input id="predInterval" type="number" min="1" max="1440" step="1" value="5" inputmode="numeric"></div>
+</div>
+<div class="btnrow"><button id="makeTable">Calculate 20 predictions</button></div>
+<div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>UTC date / time (GMT)</th><th>Azimuth °T</th><th>Altitude °</th></tr></thead><tbody id="hourRows"><tr><td colspan="3" style="text-align:left">Set start time and interval, then calculate.</td></tr></tbody></table></div>
+<p class="note">Default: 5-minute interval, 20 prediction lines. Change the interval to suit your planning requirement.</p></div>
 </section>
 <div class="footer">For training and planning only. This is not certified navigation software. The current star catalogue uses approximate fixed J2000 coordinates; lunar calculations are low precision. No refraction, lunar parallax, semidiameter, dip, sextant corrections, proper motion or precession corrections are applied. Always verify with an approved Nautical Almanac and vessel procedures.</div>
+
+<section id="events" class="hidden">
+<div class="card">
+<h2>Sunrise, Sunset & Twilight</h2>
+<p class="note">Calculated for the coordinates currently entered on the Position tab. Uses the selected date and UTC/LT time basis. Sunrise/sunset use an approximate apparent solar altitude of −0.833°; nautical twilight uses −12°.</p>
+<div class="field"><label>Event date follows Position tab date</label><input id="eventDateDisplay" type="text" readonly value="Use date from Position tab"></div>
+<button id="calcEvents" type="button">Calculate Sun & Moon Events</button>
+<div id="eventStatus" class="note">Enter or obtain your current position, then calculate events.</div>
+<div class="grid">
+<div class="field"><label>Sunrise (UTC / GMT)</label><strong id="sunriseUTC">—</strong><small id="sunriseLT"></small></div>
+<div class="field"><label>Sunset (UTC / GMT)</label><strong id="sunsetUTC">—</strong><small id="sunsetLT"></small></div>
+<div class="field"><label>Morning nautical twilight begins</label><strong id="nauticalAMUTC">—</strong><small id="nauticalAMLT"></small></div>
+<div class="field"><label>Evening nautical twilight ends</label><strong id="nauticalPMUTC">—</strong><small id="nauticalPMLT"></small></div>
+<div class="field"><label>Moonrise (UTC / GMT)</label><strong id="moonriseUTC">—</strong><small id="moonriseLT"></small></div>
+<div class="field"><label>Moonset (UTC / GMT)</label><strong id="moonsetUTC">—</strong><small id="moonsetLT"></small></div>
+</div>
+<p class="note">Moonrise/moonset are approximate: this calculation does not fully model lunar parallax, topocentric position, terrain or local horizon. Twilight and rise/set times are estimates, not navigationally certified values.</p>
+</div>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id), norm=x=>((x%360)+360)%360, rad=x=>x*Math.PI/180, deg=x=>x*180/Math.PI;
@@ -84,17 +117,141 @@ function sunEq(date){let t=(jd(date)-2451545)/36525,L=norm(280.46646+t*(36000.76
 function moonEq(date){let d=jd(date)-2451543.5,N=norm(125.1228-.0529538083*d),i=5.1454,w=norm(318.0634+.1643573223*d),a=60.2666,e=.0549,M=norm(115.3654+13.0649929509*d),E=M+e*deg(Math.sin(rad(M)))*(1+e*Math.cos(rad(M))),xv=a*(Math.cos(rad(E))-e),yv=a*Math.sqrt(1-e*e)*Math.sin(rad(E)),v=deg(Math.atan2(yv,xv)),r=Math.hypot(xv,yv),xh=r*(Math.cos(rad(N))*Math.cos(rad(v+w))-Math.sin(rad(N))*Math.sin(rad(v+w))*Math.cos(rad(i))),yh=r*(Math.sin(rad(N))*Math.cos(rad(v+w))+Math.cos(rad(N))*Math.sin(rad(v+w))*Math.cos(rad(i))),zh=r*Math.sin(rad(v+w))*Math.sin(rad(i)),lon=deg(Math.atan2(yh,xh)),lat=deg(Math.atan2(zh,Math.hypot(xh,yh))),T=(jd(date)-2451545)/36525,eps=23.4393-.013*T,xe=Math.cos(rad(lon))*Math.cos(rad(lat)),ye=Math.sin(rad(lon))*Math.cos(rad(lat))*Math.cos(rad(eps))-Math.sin(rad(lat))*Math.sin(rad(eps)),ze=Math.sin(rad(lon))*Math.cos(rad(lat))*Math.sin(rad(eps))+Math.sin(rad(lat))*Math.cos(rad(eps)),ra=norm(deg(Math.atan2(ye,xe)))/15,dec=deg(Math.atan2(ze,Math.hypot(xe,ye))),sun=sunEq(date),elong=norm(lon-sun[0]*15);return [ra,dec,(1-Math.cos(rad(elong)))/2*100]}
 function gmst(date){let j=jd(date),T=(j-2451545)/36525;return norm(280.46061837+360.98564736629*(j-2451545)+.000387933*T*T-T*T*T/38710000)/15}
 function horizontal(ra,dec,date,lat,lon){let lst=norm((gmst(date)+lon/15)*15)/15,H=(lst-ra)*15;if(H>180)H-=360;if(H< -180)H+=360;let p=rad(lat),d=rad(dec),h=rad(H),alt=Math.asin(Math.max(-1,Math.min(1,Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(h)))),az=Math.atan2(Math.sin(h),Math.cos(h)*Math.sin(p)-Math.tan(d)*Math.cos(p))+Math.PI;return [norm(deg(az)),deg(alt)]}
-function getDateUTC(){let date=$('date').value,time=$('time').value,offset=Number($('tz').value);if(!date||!time||!Number.isFinite(offset))throw Error('Enter date, time and UTC offset.');let [y,m,d]=date.split('-').map(Number),[hh,mm]=time.split(':').map(Number);return new Date(Date.UTC(y,m-1,d,hh,mm)-offset*3600000)}
-function position(date){let lat=Number($('lat').value),lon=Number($('lon').value),body=$('body').value;if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat< -90||lat>90||lon< -180||lon>180)throw Error('Latitude must be −90 to 90 and longitude −180 to 180.');let eq,illum=null;if(body==='sun')eq=sunEq(date);else if(body==='moon'){let m=moonEq(date);eq=m;illum=m[2]}else eq=stars[body];let p=horizontal(eq[0],eq[1],date,lat,lon);return {az:p[0],alt:p[1],illum}}
+function selectedOffset(){
+  if($('timeBasis').value==='UTC')return 0;
+  const raw=$('tz').value.trim(),off=Number(raw);
+  if(raw===''||!Number.isFinite(off)||off< -12||off>14)throw Error('For Local Time (LT), enter a valid UTC/GMT offset from -12 to +14 hours.');
+  return off;
+}
+function getDateUTC(){let date=$('date').value,time=$('time').value,offset=selectedOffset();if(!date||!time)throw Error('Enter date and time.');let [y,m,d]=date.split('-').map(Number),[hh,mm]=time.split(':').map(Number);return new Date(Date.UTC(y,m-1,d,hh,mm)-offset*3600000)}
+function coordinate(degId,minId,hemId,maxDeg,label){
+  const dText=$(degId).value.trim(),mText=$(minId).value.trim(),d=Number(dText),m=Number(mText),hem=Number($(hemId).value);
+  if(dText===''||mText===''||!Number.isInteger(d)||!Number.isFinite(m)||m<0||m>=60||d<0||d>maxDeg||(d===maxDeg&&m>0))throw Error(`${label}: enter degrees 0–${maxDeg} and minutes from 0 up to (but not including) 60.`);
+  return hem*(d+m/60);
+}
+function position(date){let lat=coordinate('latDeg','latMin','latHem',90,'Latitude'),lon=coordinate('lonDeg','lonMin','lonHem',180,'Longitude'),body=$('body').value;let eq,illum=null;if(body==='sun')eq=sunEq(date);else if(body==='moon'){let m=moonEq(date);eq=m;illum=m[2]}else eq=stars[body];let p=horizontal(eq[0],eq[1],date,lat,lon);return {az:p[0],alt:p[1],illum}}
 let lastAz=null;
-function calculate(){try{let d=getDateUTC(),p=position(d),head=Number($('heading').value);if(!Number.isFinite(head))throw Error('Enter ship heading.');lastAz=p.az;$('az').textContent=p.az.toFixed(1);$('alt').textContent=p.alt.toFixed(1);$('rel').textContent=norm(p.az-head).toFixed(1);$('illum').textContent=p.illum===null?'—':p.illum.toFixed(0)+'%';$('needle').style.transform=`translate(-50%,-100%) rotate(${p.az}deg)`;$('visibility').textContent=p.alt>=0?'Selected body is above the astronomical horizon.':'Selected body is below the astronomical horizon.';return p}catch(e){alert(e.message);return null}}
-function signed(x){let a=((x+180)%360+360)%360-180;return `${Math.abs(a).toFixed(1)}° ${a>=0?'E':'W'}`}
-function errors(){let t=$('manualTrue').value.trim()===''?lastAz:Number($('manualTrue').value),g=Number($('gyro').value),c=Number($('compass').value),v=Number($('variation').value)*Number($('varDir').value);if(t===null||!Number.isFinite(t)||!Number.isFinite(g)||!Number.isFinite(c)||!Number.isFinite(v)){alert('Calculate celestial position or enter a valid true bearing and compass observations.');return}let ce=((t-c+540)%360)-180,ge=((t-g+540)%360)-180,dev=ce-v;$('gyroErr').textContent=signed(ge);$('compErr').textContent=signed(ce);$('devErr').textContent=signed(dev);$('varOut').textContent=signed(v)}
-function hourly(){try{let [y,m,d]=$('date').value.split('-').map(Number),off=Number($('tz').value),rows='';for(let h=0;h<24;h++){let dt=new Date(Date.UTC(y,m-1,d,h)-off*3600000),p=position(dt);rows+=`<tr><td>${String(h).padStart(2,'0')}:00</td><td>${p.az.toFixed(1)}</td><td>${p.alt.toFixed(1)}</td></tr>`}$('hourRows').innerHTML=rows}catch(e){alert(e.message)}}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['position','gyro','hourly'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))}));
+function calculate(){try{let d=getDateUTC(),p=position(d),head=Number($('heading').value);if(!Number.isFinite(head)||head<0||head>=360||!oneDecimal($('heading').value))throw Error('Enter ship heading from 0.0 to 359.9°, to one decimal place.');lastAz=p.az;$('az').textContent=p.az.toFixed(1);$('alt').textContent=p.alt.toFixed(1);$('rel').textContent=norm(p.az-head).toFixed(1);$('illum').textContent=p.illum===null?'—':p.illum.toFixed(0)+'%';$('needle').style.transform=`translate(-50%,-100%) rotate(${p.az}deg)`;$('visibility').textContent=p.alt>=0?'Selected body is above the astronomical horizon.':'Selected body is below the astronomical horizon.';return p}catch(e){alert(e.message);return null}}
+function oneDecimal(value){return /^\d+(\.\d)?$/.test(String(value).trim())}
+function signedDelta(a,b){return norm(a-b+180)-180}
+function signed(x){let a=signedDelta(x,0);return `${Math.abs(a).toFixed(1)}° ${a>=0?'E':'W'}`}
+function errors(){
+  const trueText=$('manualTrue').value.trim(), gyroText=$('gyro').value.trim(), compassText=$('compass').value.trim(), variationText=$('variation').value.trim();
+  const t=trueText===''?lastAz:Number(trueText), g=Number(gyroText), c=Number(compassText), variation=Number(variationText), v=variation*Number($('varDir').value);
+  if(t===null||!Number.isFinite(t)){alert('First calculate the celestial position on the Position tab, or enter a True bearing (°T) here.');return}
+  if(gyroText===''||compassText===''||variationText===''||!Number.isFinite(g)||!Number.isFinite(c)||!Number.isFinite(variation)||g<0||g>=360||c<0||c>=360||variation<0||variation>180||!oneDecimal(gyroText)||!oneDecimal(compassText)||!oneDecimal(variationText)||(trueText!==''&&(!oneDecimal(trueText)||Number(trueText)<0||Number(trueText)>=360))){alert('Enter gyro and compass bearings from 0.0 to 359.9°, and variation from 0.0 to 180.0°, with no more than one decimal place.');return}
+  const ge=signedDelta(t,g), ce=signedDelta(t,c), dev=signedDelta(ce,v);
+  $('gyroErr').textContent=signed(ge); $('compErr').textContent=signed(ce); $('devErr').textContent=signed(dev); $('varOut').textContent=signed(v);
+}
+function hourly(){try{
+  const dateText=$('date').value, startText=$('predStart').value, intervalText=$('predInterval').value.trim(), off=selectedOffset();
+  if(!dateText||!startText||intervalText==='')throw Error('Enter prediction date, start time and interval.');
+  const interval=Number(intervalText);if(!Number.isInteger(interval)||interval<1||interval>1440)throw Error('Prediction interval must be a whole number from 1 to 1440 minutes.');
+  const [y,m,d]=dateText.split('-').map(Number),[hh,mm]=startText.split(':').map(Number);
+  const startAsUTC=Date.UTC(y,m-1,d,hh,mm)-off*3600000;let rows='';
+  for(let i=0;i<20;i++){
+    const dt=new Date(startAsUTC+i*interval*60000),p=position(dt);
+    const stamp=`${dt.getUTCFullYear()}-${String(dt.getUTCMonth()+1).padStart(2,'0')}-${String(dt.getUTCDate()).padStart(2,'0')} ${String(dt.getUTCHours()).padStart(2,'0')}:${String(dt.getUTCMinutes()).padStart(2,'0')}`;
+    rows+=`<tr><td>${stamp}</td><td>${p.az.toFixed(1)}</td><td>${p.alt.toFixed(1)}</td></tr>`;
+  }
+  $('hourRows').innerHTML=rows;
+}catch(e){alert(e.message)}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['position','gyro','hourly','events'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))}));
+
+function decimalToDMM(value,degId,minId,hemId){
+  const abs=Math.abs(value),degrees=Math.floor(abs),minutes=(abs-degrees)*60;
+  $(degId).value=degrees;
+  $(minId).value=minutes.toFixed(3);
+  $(hemId).value=value<0?'-1':'1';
+}
+function useGPS(){
+  const status=$('gpsStatus'),button=$('gps');
+  if(!('geolocation' in navigator)){status.textContent='This browser does not provide GPS/location services. Enter coordinates manually.';return}
+  button.disabled=true;status.textContent='Requesting phone location… Please allow location access if prompted.';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const c=pos.coords;
+    decimalToDMM(c.latitude,'latDeg','latMin','latHem');
+    decimalToDMM(c.longitude,'lonDeg','lonMin','lonHem');
+    $('location').value='Current GPS position';
+    const accuracy=Number.isFinite(c.accuracy)?Math.round(c.accuracy):null;
+    status.textContent=`GPS position loaded${accuracy!==null?` (estimated accuracy ±${accuracy} m)`:''}. Verify the fix before calculating.`;
+    button.disabled=false;
+  },err=>{
+    let message='Unable to obtain phone location.';
+    if(err.code===1)message='Location permission denied. Allow location access for Safari in iPhone Settings, then try again.';
+    else if(err.code===2)message='Phone location is unavailable. Check Location Services and try again.';
+    else if(err.code===3)message='Location request timed out. Try again outdoors or near a window.';
+    status.textContent=message;button.disabled=false;
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+$('gps').onclick=useGPS;
+
+function eventDateStartUTC(){
+  const date=$('date').value;if(!date)throw Error('Set the date on the Position tab first.');
+  const off=selectedOffset(),[y,m,d]=date.split('-').map(Number);
+  return new Date(Date.UTC(y,m-1,d,0,0)-off*3600000);
+}
+function eventAlt(date,which){
+  const lat=coordinate('latDeg','latMin','latHem',90,'Latitude');
+  const lon=coordinate('lonDeg','lonMin','lonHem',180,'Longitude');
+  const eq=which==='sun'?sunEq(date):moonEq(date);
+  return horizontal(eq[0],eq[1],date,lat,lon)[1];
+}
+function findAltitudeCrossings(start,which,threshold){
+  const step=2*60000, end=start.getTime()+24*60*60000, found=[];
+  let t0=start.getTime(),a0=eventAlt(new Date(t0),which)-threshold;
+  for(let t=t0+step;t<=end;t+=step){
+    const a1=eventAlt(new Date(t),which)-threshold;
+    if((a0<0&&a1>=0)||(a0>=0&&a1<0)){
+      const fraction=Math.abs(a0)/(Math.abs(a0)+Math.abs(a1));
+      found.push({time:new Date(t0+fraction*(t-t0)),rising:a1>a0});
+    }
+    t0=t;a0=a1;
+  }
+  return found;
+}
+function fmtUTC(d){
+  if(!d)return 'No event';
+  return `${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')} UTC`;
+}
+function fmtLT(d,offset){
+  if(!d)return '';
+  const local=new Date(d.getTime()+offset*3600000);
+  return `LT ${String(local.getUTCHours()).padStart(2,'0')}:${String(local.getUTCMinutes()).padStart(2,'0')} (${local.getUTCFullYear()}-${String(local.getUTCMonth()+1).padStart(2,'0')}-${String(local.getUTCDate()).padStart(2,'0')})`;
+}
+function setEvent(id,event,offset){
+  $(id+'UTC').textContent=event?fmtUTC(event.time):'No event on this date';
+  $(id+'LT').textContent=event?fmtLT(event.time,offset):'';
+}
+function calculateEvents(){
+  try{
+    const start=eventDateStartUTC(),offset=selectedOffset();
+    $('eventDateDisplay').value=$('date').value+($('timeBasis').value==='UTC'?' (UTC)':' (LT)');
+    const sun=findAltitudeCrossings(start,'sun',-0.833);
+    const nautical=findAltitudeCrossings(start,'sun',-12);
+    const moon=findAltitudeCrossings(start,'moon',-0.3);
+    const sunrise=sun.find(x=>x.rising),sunset=sun.find(x=>!x.rising);
+    const dawn=nautical.find(x=>x.rising),dusk=nautical.find(x=>!x.rising);
+    const moonrise=moon.find(x=>x.rising),moonset=moon.find(x=>!x.rising);
+    setEvent('sunrise',sunrise,offset);setEvent('sunset',sunset,offset);
+    setEvent('nauticalAM',dawn,offset);setEvent('nauticalPM',dusk,offset);
+    setEvent('moonrise',moonrise,offset);setEvent('moonset',moonset,offset);
+    $('eventStatus').textContent='Events calculated for the coordinates currently shown on the Position tab. Confirm GPS fix/coordinates and date.';
+  }catch(e){alert(e.message)}
+}
+$('calcEvents').onclick=calculateEvents;
+
+function updateTimeBasis(){
+  const utc=$('timeBasis').value==='UTC';
+  $('tz').disabled=utc;
+  $('timeLabel').textContent=utc?'UTC time':'Local time (LT)';
+  $('predStartLabel').textContent=utc?'Prediction start time (UTC)':'Prediction start time (LT)';
+}
 $('calc').onclick=calculate;$('calcError').onclick=errors;$('makeTable').onclick=hourly;
-$('now').onclick=()=>{let d=new Date(),off=-d.getTimezoneOffset()/60,local=new Date(d.getTime()-d.getTimezoneOffset()*60000);$('date').value=local.toISOString().slice(0,10);$('time').value=local.toISOString().slice(11,16);$('tz').value=off;calculate()};
-let n=new Date(),local=new Date(n.getTime()-n.getTimezoneOffset()*60000);$('date').value=local.toISOString().slice(0,10);
+$('time').addEventListener('change',()=>{$('predStart').value=$('time').value});
+$('timeBasis').addEventListener('change',updateTimeBasis);
+$('now').onclick=()=>{let d=new Date(),off=-d.getTimezoneOffset()/60,local=new Date(d.getTime()-d.getTimezoneOffset()*60000);$('timeBasis').value='LT';$('date').value=local.toISOString().slice(0,10);$('time').value=local.toISOString().slice(11,16);$('predStart').value=$('time').value;$('tz').value=off;updateTimeBasis();calculate()};
+let n=new Date(),local=new Date(n.getTime()-n.getTimezoneOffset()*60000);$('date').value=local.toISOString().slice(0,10);updateTimeBasis();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 calculate();
 </script>
