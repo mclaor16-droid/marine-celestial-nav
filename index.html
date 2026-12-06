@@ -27,8 +27,8 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 <body>
 <header><span class="status">● OFFLINE READY</span><h1>MARINE CELESTIAL NAV</h1><div class="sub">Celestial azimuth · Relative bearing · Compass error</div></header>
 <main>
-<div class="tabs"><button class="tab active" data-tab="position">Position</button><button class="tab" data-tab="celestial">Celestial Calculation</button><button class="tab" data-tab="manual">Manual</button><button class="tab" data-tab="events">Sun / Moon Events</button></div>
-<section id="position"><div class="card"><h2>Position &amp; Time of Observation</h2><p class="note">Enter the vessel’s observation position and date/time. These values are used by the celestial calculation, prediction table and Sun/Moon events.</p><div class="grid"><div class="field full"><label>Location / vessel description</label><input id="location" value="Vessel position"/></div><div class="field full"><button class="secondary" id="gps" type="button">Use current position (Phone GPS)</button><small class="note" id="gpsStatus">GPS requires location permission and an internet-secured (HTTPS) page. Manual coordinates remain available.</small></div><div class="field"><label>Latitude degrees</label><input id="latDeg" inputmode="numeric" max="90" min="0" step="1" type="number" value="14"/></div>
+<div class="tabs"><button class="tab active" data-tab="position">Position</button><button class="tab" data-tab="celestial">Celestial Calculation</button><button class="tab" data-tab="gyro">Gyro / Compass</button><button class="tab" data-tab="events">Sun / Moon Events</button><button class="tab" data-tab="instructions">Instructions</button></div>
+<section id="position"><div class="card"><h2>Position &amp; Time of Observation</h2><div class="grid"><div class="field full"><label>Location / vessel description</label><input id="location" value="Vessel position"/></div><div class="field full"><button class="secondary" id="gps" type="button">Use current position (Phone GPS)</button><small class="note" id="gpsStatus"></small></div><div class="field"><label>Latitude degrees</label><input id="latDeg" inputmode="numeric" max="90" min="0" step="1" type="number" value="14"/></div>
 <div class="field"><label>Latitude minutes</label><input id="latMin" inputmode="decimal" max="59.999" min="0" step="0.001" type="number" value="35.97"/></div>
 <div class="field"><label>Latitude hemisphere</label><select id="latHem"><option value="1">N</option><option value="-1">S</option></select></div>
 <div class="field"><label>Longitude degrees</label><input id="lonDeg" inputmode="numeric" max="180" min="0" step="1" type="number" value="120"/></div>
@@ -40,20 +40,20 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 <section class="hidden" id="celestial"><div class="card"><h2>Celestial Calculation</h2><div class="grid"><div class="field full"><label>Object</label><select id="body"><option value="sun">Sun</option><option value="moon">Moon</option><optgroup label="Navigational stars"><option>Sirius</option><option>Canopus</option><option>Arcturus</option><option>Vega</option><option>Capella</option><option>Rigel</option><option>Procyon</option><option>Betelgeuse</option><option>Altair</option><option>Aldebaran</option><option>Spica</option><option>Antares</option><option>Pollux</option><option>Deneb</option><option>Fomalhaut</option></optgroup></select></div><div class="field"><label>Ship heading (°T)</label><input id="heading" inputmode="decimal" max="359.9" min="0" step="0.1" type="number" value="90.0"/></div></div><div class="btnrow"><button id="calc">Calculate position</button></div></div><div class="card"><h2>Celestial solution</h2>
 <div class="hero"><div class="resultgrid" style="flex:1">
 <div class="metric"><span>TRUE AZIMUTH</span><strong id="az">—</strong><small>° True</small></div>
-<div class="metric"><span>ALTITUDE</span><strong id="alt">—</strong><small>° apparent horizon not corrected</small></div>
-<div class="metric"><span>RELATIVE BEARING</span><strong id="rel">—</strong><small>° from bow, clockwise</small></div>
-<div class="metric"><span>MOON ILLUMINATION</span><strong id="illum">—</strong><small>Approximate</small></div>
+<div class="metric"><span>ALTITUDE</span><strong id="alt">—</strong><small>°</small></div>
+<div class="metric"><span>RELATIVE BEARING</span><strong id="rel">—</strong><small>°</small></div>
+<div class="metric"><span>MOON ILLUMINATION</span><strong id="illum">—</strong></div>
 </div><div class="compass"><span class="nlabel n">N</span><span class="nlabel e">E</span><span class="nlabel s">S</span><span class="nlabel w">W</span><div class="needle" id="needle"></div><div class="center"></div></div></div>
-<p class="note" id="visibility">Enter observation data and calculate.</p>
-</div><div class="card"><h2>Celestial prediction</h2><p class="note">Generate 20 consecutive predictions for the selected celestial body using the Position &amp; Time of Observation tab. The start time defaults to the observation time. Output always displays UTC date and time.</p>
+<p class="note" id="visibility"></p>
+</div><div class="card"><h2>Celestial prediction</h2>
 <div class="grid">
 <div class="field"><label id="predStartLabel">Prediction start time (LT)</label><input id="predStart" type="time" value="12:00"/></div>
 <div class="field"><label>Interval (minutes)</label><input id="predInterval" inputmode="numeric" max="1440" min="1" step="1" type="number" value="5"/></div>
 </div>
 <div class="btnrow"><button id="makeTable">Calculate 20 predictions</button></div>
 <div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>UTC date / time (GMT)</th><th>Azimuth °T</th><th>Altitude °</th></tr></thead><tbody id="hourRows"><tr><td colspan="3" style="text-align:left">Set start time and interval, then calculate.</td></tr></tbody></table></div>
-<p class="note">Default: 5-minute interval, 20 prediction lines. Change the interval to suit your planning requirement.</p></div></section><section class="hidden" id="manual">
-<div class="card"><h2>Manual</h2>
+</div></section><section class="hidden" id="gyro">
+<div class="card"><h2>Manual gyro / compass calculation</h2>
 <div class="grid">
 <div class="field"><label>Gyro Heading (°G)</label><input id="gyroHeading" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 130.0" step="0.1" type="number"/></div>
 <div class="field"><label>Magnetic Heading (°M)</label><input id="magHeading" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 127.0" step="0.1" type="number"/></div>
@@ -69,14 +69,14 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 <div class="metric"><span>DEVIATION</span><strong id="devErr">—</strong></div>
 </div></div>
 </section>
-<div class="footer">For training and planning only. This is not certified navigation software. The current star catalogue uses approximate fixed J2000 coordinates; lunar calculations are low precision. No refraction, lunar parallax, semidiameter, dip, sextant corrections, proper motion or precession corrections are applied. Always verify with an approved Nautical Almanac and vessel procedures.</div>
+
 <section class="hidden" id="events">
 <div class="card">
 <h2>Sunrise, Sunset &amp; Twilight</h2>
-<p class="note">Calculated for the coordinates currently entered on the Position tab. Uses the selected date and UTC/LT time basis. Sunrise/sunset use an approximate apparent solar altitude of −0.833°; nautical twilight uses −12°.</p>
+
 <div class="field"><label>Event date follows Position tab date</label><input id="eventDateDisplay" readonly="" type="text" value="Use date from Position tab"/></div>
 <button id="calcEvents" type="button">Calculate Sun &amp; Moon Events</button>
-<div class="note" id="eventStatus">Enter or obtain your current position, then calculate events.</div>
+<div class="note" id="eventStatus"></div>
 <div class="grid">
 <div class="field"><label>Sunrise (UTC / GMT)</label><strong id="sunriseUTC">—</strong><small id="sunriseLT"></small></div>
 <div class="field"><label>Sunset (UTC / GMT)</label><strong id="sunsetUTC">—</strong><small id="sunsetLT"></small></div>
@@ -85,7 +85,49 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 <div class="field"><label>Moonrise (UTC / GMT)</label><strong id="moonriseUTC">—</strong><small id="moonriseLT"></small></div>
 <div class="field"><label>Moonset (UTC / GMT)</label><strong id="moonsetUTC">—</strong><small id="moonsetLT"></small></div>
 </div>
-<p class="note">Moonrise/moonset are approximate: this calculation does not fully model lunar parallax, topocentric position, terrain or local horizon. Twilight and rise/set times are estimates, not navigationally certified values.</p>
+
+</div>
+</section>
+<section class="hidden" id="instructions">
+<div class="card"><h2>Instructions</h2>
+<h3>1. Position &amp; Time</h3>
+<ul>
+<li>Enter the vessel's latitude and longitude in degrees and minutes, then select the correct hemisphere (N/S and E/W).</li>
+<li>Alternatively, use Phone GPS. Allow location permission and use the app through its HTTPS GitHub Pages address. Check the reported position and accuracy before use. Manual coordinates remain available.</li>
+<li>Select UTC or Local Time (LT). For LT, enter the UTC/GMT offset in hours: for example, +8 for UTC+8, −4 for UTC−4, or +5.5 for UTC+5:30.</li>
+<li>Enter the date and time of observation in the selected time basis. The celestial calculation, prediction table and Sun/Moon events use this observation date and position.</li>
+<li>Use “Use current date/time” to fill the device's current local date and time and its UTC offset.</li>
+</ul>
+<h3>2. Celestial Calculation</h3>
+<ul>
+<li>Select the Sun, Moon or a listed navigational star.</li>
+<li>Enter the ship's true heading in degrees (0.0° to 359.9°), then select “Calculate position”.</li>
+<li>True Azimuth is measured clockwise from true north. Altitude is the calculated altitude above/below the astronomical horizon. Relative Bearing is azimuth minus ship heading, normalized to 000°–359° and measured clockwise from the bow.</li>
+<li>Moon illumination is an approximate percentage.</li>
+</ul>
+<h3>3. Celestial Prediction</h3>
+<ul>
+<li>The prediction table is below the celestial solution on the Celestial Calculation tab.</li>
+<li>Choose a prediction start time and interval in minutes, then select “Calculate 20 predictions”. The default interval is 5 minutes and the table contains 20 rows.</li>
+<li>The start date is taken from the Position tab. The start time is interpreted using the selected UTC/LT basis and offset. The output date and time are always UTC/GMT.</li>
+</ul>
+<h3>4. Gyro / Compass</h3>
+<ul>
+<li>Enter Gyro Heading, Magnetic Heading, True Bearing and Compass Bearing from 000.0° to 359.9°. Enter variation magnitude and select East or West.</li>
+<li>Gyro-to-Magnetic Correction = Magnetic Heading − Gyro Heading.</li>
+<li>Magnetic Bearing = True Bearing + Gyro-to-Magnetic Correction.</li>
+<li>Compass Error = Magnetic Bearing − Compass Bearing.</li>
+<li>Deviation = Compass Error − Variation.</li>
+<li>Angular differences are normalized to the shortest signed angle. East is positive and West is negative. Magnetic Bearing is normalized to 000.0°–359.9°.</li>
+</ul>
+<h3>5. Sun / Moon Events</h3>
+<ul>
+<li>Events use the coordinates, date and time basis entered on the Position tab. Select “Calculate Sun &amp; Moon Events”.</li>
+<li>Results include sunrise, sunset, morning and evening nautical twilight, moonrise and moonset. Times are shown in UTC/GMT and local time.</li>
+<li>Sunrise/sunset use an approximate apparent solar altitude of −0.833°. Nautical twilight uses −12°. Moonrise/moonset use an approximate threshold and do not fully model lunar parallax, topocentric position, terrain or the local horizon.</li>
+</ul>
+<h3>Important limitations and safety</h3>
+<p class="note warning">For training and planning only. This is not certified navigation software. The star catalogue uses approximate fixed J2000 coordinates; lunar calculations are low precision. Refraction, lunar parallax, semidiameter, dip, sextant corrections, proper motion and precession corrections are not fully applied. Event times are estimates, not navigationally certified values. Always verify calculations with an approved Nautical Almanac, appropriate sight-reduction methods and vessel procedures.</p>
 </div>
 </section>
 </main>
@@ -147,7 +189,7 @@ function hourly(){try{
   }
   $('hourRows').innerHTML=rows;
 }catch(e){alert(e.message)}}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['position','celestial','manual','events'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['position','celestial','gyro','events','instructions'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))}));
 
 function decimalToDMM(value,degId,minId,hemId){
   const abs=Math.abs(value),degrees=Math.floor(abs),minutes=(abs-degrees)*60;
