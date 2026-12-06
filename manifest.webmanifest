@@ -1,6 +1,6 @@
 {
-  "name": "Marine Celestial Navigation",
-  "short_name": "Marine Celestial",
+  "name": "Compass Deck",
+  "short_name": "Compass Deck",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#071522",
