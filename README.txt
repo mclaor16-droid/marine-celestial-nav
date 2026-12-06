@@ -1,0 +1,21 @@
+# Marine Celestial Nav PWA
+
+An installable offline-capable web app for iPhone. It runs locally in Safari after the first hosted visit and caches its files for offline use.
+
+## Important: first-time setup
+A Progressive Web App must be opened from a secure HTTPS address for service-worker offline caching. Upload the contents of this folder to a static HTTPS host (for example GitHub Pages, Netlify, or another web host). Open the resulting HTTPS URL in Safari on iPhone, wait for it to load once, then Share → Add to Home Screen. Open the new Home Screen icon once while online so the cache is installed. It can then be used offline.
+
+## Inputs and calculations
+- Latitude/longitude in decimal degrees (south/west negative)
+- Date and local ship time
+- UTC offset in hours (e.g. +8, -4, +5.5)
+- Sun, Moon, or 15 selected navigational stars
+- Ship true heading and relative bearing
+- Gyro bearing and magnetic compass bearing
+- Variation (east positive, west negative)
+- Hourly azimuth/altitude table
+
+## Accuracy / operational caution
+This is an educational prototype, not certified navigation software. Solar coordinates use a compact approximation; Moon uses a low-precision orbital model; star coordinates are approximate fixed J2000 values without precession/proper-motion correction. No atmospheric refraction, lunar parallax, semidiameter, dip, height-of-eye, sextant corrections or full Nautical Almanac reduction are included. Check all outputs against an approved Nautical Almanac and vessel procedures before any navigational use.
+
+Gyro error = true azimuth minus gyro bearing; compass error = true azimuth minus magnetic compass bearing. East is positive, west negative. Deviation = compass error minus variation. Confirm sign conventions with your vessel's approved procedures.
