@@ -25,44 +25,44 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 </style>
 </head>
 <body>
-<header><span class="status">● OFFLINE READY</span><h1>MARINE CELESTIAL NAV</h1><div class="sub">Celestial azimuth · Relative bearing · Compass error</div></header>
+<header><span class="status">● OFFLINE READY</span><h1>MARINE CELESTIAL NAV</h1><div class="sub">Celestial azimuth · Gyro error · Compass error</div></header>
 <main>
-<div class="tabs"><button class="tab active" data-tab="position">Position</button><button class="tab" data-tab="celestial">Azimuth</button><button class="tab" data-tab="gyro">Compass</button><button class="tab" data-tab="events">Sun / Moon Events</button><button class="tab" data-tab="logbook">Log Book</button><button class="tab" data-tab="instructions">Instructions</button></div>
-<section id="position"><div class="card"><h2>Position &amp; Time of Observation</h2>
-<div class="btnrow" style="margin-top:0"><button class="secondary" id="now" type="button">Use Phone Date/Time</button></div>
-<div class="grid" style="margin-top:14px">
+<div class="tabs"><button class="tab active" data-tab="position">Position</button><button class="tab" data-tab="celestial">Azimuth</button><button class="tab" data-tab="gyro">Compass</button><button class="tab" data-tab="logbook">Log Book</button><button class="tab" data-tab="events">Sun / Moon Events</button><button class="tab" data-tab="instructions">Instructions</button></div>
+<section id="position"><div class="card"><h2>Position</h2>
+<div class="btnrow" style="margin-top:0"><button class="secondary" id="gps" type="button">Use Phone Position</button><button class="secondary" id="now" type="button">Use Phone Date/Time</button></div>
+<div class="grid" style="grid-template-columns:1.3fr 1fr 0.8fr;margin-top:14px">
 <div class="field"><label>Manual Date (LT)</label><input id="date" type="date"/></div>
 <div class="field"><label>Manual Time (LT)</label><input id="time" type="time" value="12:00"/></div>
+<div class="field"><label>UTC Offset (hours)</label><input id="tz" max="14" min="-12" step="0.25" type="number" value="8"/></div>
 <div class="field full"><label>Date and Time (UTC)</label><input class="readonly" id="utcDisplay" readonly type="text" value="—"/></div>
-<div class="field full"><label>UTC offset from GMT (hours)</label><input id="tz" max="14" min="-12" step="0.25" type="number" value="8"/></div>
 </div>
-<div class="coordline" style="margin-top:13px">
+<div class="coordline" style="grid-template-columns:1fr;gap:10px;margin-top:13px">
 <div class="coordbox"><label>Latitude</label><input id="latDeg" inputmode="numeric" max="90" min="0" step="1" type="number" value="14"/><input id="latMin" inputmode="decimal" max="59.999" min="0" step="0.001" type="number" value="35.97"/><select id="latHem"><option value="1">N</option><option value="-1">S</option></select></div>
 <div class="coordbox"><label>Longitude</label><input id="lonDeg" inputmode="numeric" max="180" min="0" step="1" type="number" value="120"/><input id="lonMin" inputmode="decimal" max="59.999" min="0" step="0.001" type="number" value="59.05"/><select id="lonHem"><option value="1">E</option><option value="-1">W</option></select></div>
-</div><div class="btnrow"><button class="secondary" id="updateUTC" type="button">Update UTC Display</button><button class="secondary" id="gps" type="button">Use Phone Position</button></div><small class="note" id="gpsStatus"></small>
+</div><div class="note" id="gpsStatus"></div>
 </div></section><section class="hidden" id="celestial"><div class="card"><h2>Azimuth</h2><div class="grid">
 <div class="field full"><label>Observation Time (UTC)</label><input class="readonly" id="observationUTC" readonly type="text" value="—"/></div>
 <div class="field full"><label>Choose Observed Body</label><select id="body"><option value="sun">Sun</option><option value="moon">Moon</option><optgroup label="Navigational stars"><option>Sirius</option><option>Canopus</option><option>Arcturus</option><option>Vega</option><option>Capella</option><option>Rigel</option><option>Procyon</option><option>Betelgeuse</option><option>Altair</option><option>Aldebaran</option><option>Spica</option><option>Antares</option><option>Pollux</option><option>Deneb</option><option>Fomalhaut</option></optgroup></select></div>
-<div class="field full"><label>Heading (°)</label><input id="heading" inputmode="decimal" max="359.9" min="0" step="0.1" type="number" value="90.0"/></div>
+
 </div><div class="btnrow"><button id="calc">Calculate</button></div></div>
 <div class="card"><h2>Calculation Result</h2><div class="resultgrid">
 <div class="metric"><span>TRUE AZIMUTH</span><strong id="az">—</strong><small>° True</small></div>
 <div class="metric"><span>ALTITUDE</span><strong id="alt">—</strong><small>°</small></div>
-<div class="metric"><span>RELATIVE BEARING</span><strong id="rel">—</strong><small>° from heading</small></div>
-<div class="metric"><span>MOON ILLUMINATION</span><strong id="illum">—</strong></div>
+
 </div><p class="note" id="visibility"></p></div>
 <div class="card"><h2>Celestial Prediction</h2><div class="grid"><div class="field"><label id="predStartLabel">Prediction start time (LT)</label><input id="predStart" type="time" value="12:00"/></div><div class="field"><label>Interval (minutes)</label><input id="predInterval" inputmode="numeric" max="1440" min="1" step="1" type="number" value="5"/></div></div><div class="btnrow"><button id="makeTable">Calculate 20 predictions</button></div><div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>UTC date / time (GMT)</th><th>Azimuth °T</th><th>Altitude °</th></tr></thead><tbody id="hourRows"><tr><td colspan="3" style="text-align:left">Set start time and interval, then calculate.</td></tr></tbody></table></div></div></section><section class="hidden" id="gyro">
-<div class="card"><h2>Manual gyro / compass calculation</h2>
+<div class="card"><h2>Compass Calculation</h2>
 <div class="grid">
 <div class="field"><label>Gyro Heading (°G)</label><input id="gyroHeading" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 130.0" step="0.1" type="number"/></div>
-<div class="field"><label>Magnetic Heading (°M)</label><input id="magHeading" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 127.0" step="0.1" type="number"/></div>
+<div class="field"><label>Standard Heading (°C)</label><input id="magHeading" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 127.0" step="0.1" type="number"/></div>
 <div class="field"><label>True Bearing (°T)</label><input id="manualTrue" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 132.0" step="0.1" type="number"/></div>
-<div class="field"><label>Compass Bearing (°C)</label><input id="compass" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 125.0" step="0.1" type="number"/></div>
+<div class="field"><label>Gyro Bearing (°G)</label><input id="gyroBearing" inputmode="decimal" max="359.9" min="0" placeholder="e.g. 125.0" step="0.1" type="number"/></div>
 <div class="field"><label>Variation magnitude (°)</label><input id="variation" inputmode="decimal" max="180" min="0" placeholder="e.g. 3.0" step="0.1" type="number"/></div>
 <div class="field"><label>Variation direction</label><select id="varDir"><option value="1">East</option><option value="-1">West</option></select></div>
 </div><div class="btnrow"><button id="calcError">Calculate</button><button class="secondary" id="clearError">Clear</button></div></div>
 <div class="card"><h2>Calculation results</h2><div class="resultgrid">
 <div class="metric"><span>GYRO ERROR</span><strong id="gyroErr">—</strong></div>
+<div class="metric"><span>MAGNETIC / COMPASS BEARING</span><strong id="magBearingResult">—</strong></div>
 <div class="metric"><span>COMPASS ERROR</span><strong id="compErr">—</strong></div>
 <div class="metric"><span>DEVIATION</span><strong id="devErr">—</strong></div>
 </div></div>
@@ -86,7 +86,7 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 
 </div>
 </section>
-<section class="hidden" id="logbook"><div class="card"><h2>Observation Log Book</h2><p class="note">Calculate the celestial body and compass results first, then save the completed observation here.</p><div class="btnrow"><button id="saveLog" type="button">Save Current Observation</button><button class="secondary" id="clearLog" type="button">Clear Log Book</button></div><div class="logwrap" style="margin-top:14px"><table class="table logtable"><thead><tr><th>Date / Time (UTC)</th><th>Latitude / Longitude</th><th>Gyro Heading</th><th>Magnetic Compass Heading</th><th>Variation</th><th>Observed Body</th><th>Gyro Bearing</th><th>True Bearing</th><th>Gyro Error</th><th>Compass Error</th><th>Deviation</th></tr></thead><tbody id="logRows"><tr><td colspan="11" style="text-align:left">No observations saved.</td></tr></tbody></table></div></div></section>
+<section class="hidden" id="logbook"><div class="card"><h2>Observation Log Book</h2><p class="note">Calculate the celestial body and compass results first, then save the completed observation here.</p><div class="btnrow"><button id="saveLog" type="button">Save Current Observation</button><button class="secondary" id="clearLog" type="button">Clear Log Book</button></div><div class="logwrap" style="margin-top:14px"><table class="table logtable"><thead><tr><th>Date / Time (UTC)</th><th>Latitude / Longitude</th><th>Gyro Heading</th><th>Standard Heading</th><th>Variation</th><th>Observed Body</th><th>Gyro Bearing</th><th>True Bearing</th><th>Magnetic Bearing</th><th>Gyro Error</th><th>Compass Error</th><th>Deviation</th></tr></thead><tbody id="logRows"><tr><td colspan="12" style="text-align:left">No observations saved.</td></tr></tbody></table></div></div></section>
 <section class="hidden" id="instructions">
 <div class="card"><h2>Instructions</h2>
 <h3>1. Position &amp; Time</h3>
@@ -95,14 +95,14 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 <li>Alternatively, use Phone GPS. Allow location permission and use the app through its HTTPS GitHub Pages address. Check the reported position and accuracy before use. Manual coordinates remain available.</li>
 <li>Enter the observation date and time in Local Time (LT), then enter the applicable UTC/GMT offset in hours: for example, +8 for UTC+8, −4 for UTC−4, or +5.5 for UTC+5:30. The converted UTC date/time is displayed automatically.</li>
 <li>Enter the date and time of observation in the selected time basis. The celestial calculation, prediction table and Sun/Moon events use this observation date and position.</li>
-<li>Use “Use Phone Date/Time” to fill the device's current local date and time and its UTC offset. Use “Use Phone Position” to obtain the phone GPS coordinates.</li>
+<li>Use “Use Phone Date/Time” to fill the device's current local date, local time and UTC offset automatically. Use “Use Phone Position” to obtain the phone GPS coordinates.</li>
 </ul>
 <h3>2. Azimuth</h3>
 <ul>
 <li>Select the Sun, Moon or a listed navigational star from the Choose Observed Body dropdown.</li>
-<li>Enter the heading in degrees (0.0° to 359.9°), then select “Calculate”.</li>
-<li>True Azimuth is measured clockwise from true north. Altitude is the calculated altitude above/below the astronomical horizon. Relative Bearing is azimuth minus ship heading, normalized to 000°–359° and measured clockwise from the bow.</li>
-<li>Moon illumination is an approximate percentage.</li>
+<li>Select the observed body and select “Calculate”.</li>
+<li>True Azimuth is measured clockwise from true north. Altitude is the calculated altitude above/below the astronomical horizon.</li>
+<li></li>
 </ul>
 <h3>3. Celestial Prediction</h3>
 <ul>
@@ -112,10 +112,10 @@ button{border:0;border-radius:10px;background:#13708e;color:white;font-weight:70
 </ul>
 <h3>4. Compass</h3>
 <ul>
-<li>Enter Gyro Heading, Magnetic Heading, True Bearing and Compass Bearing from 000.0° to 359.9°. Enter variation magnitude and select East or West.</li>
-<li>Gyro Error display = Magnetic Heading − Gyro Heading (signed angular difference).</li>
-<li>Magnetic Bearing = True Bearing + Gyro-to-Magnetic Correction.</li>
-<li>Compass Error = Magnetic Bearing − Compass Bearing.</li>
+<li>Enter Gyro Heading, Standard Heading (the vessel's magnetic compass heading), True Bearing and Gyro Bearing from 000.0° to 359.9°. Enter variation magnitude and select East or West.</li>
+<li>Gyro Error = True Bearing − Gyro Bearing (signed angular difference).</li>
+<li>Magnetic / Compass Bearing = Gyro Bearing − (Gyro Heading − Standard Heading).</li>
+<li>Compass Error = True Bearing − Compass Bearing (the calculated magnetic bearing).</li>
 <li>Deviation = Compass Error − Variation.</li>
 <li>Angular differences are normalized to the shortest signed angle. East is positive and West is negative. Magnetic Bearing is normalized to 000.0°–359.9°.</li>
 </ul>
@@ -155,33 +155,34 @@ function coordinate(degId,minId,hemId,maxDeg,label){
 }
 function position(date){let lat=coordinate('latDeg','latMin','latHem',90,'Latitude'),lon=coordinate('lonDeg','lonMin','lonHem',180,'Longitude'),body=$('body').value;let eq,illum=null;if(body==='sun')eq=sunEq(date);else if(body==='moon'){let m=moonEq(date);eq=m;illum=m[2]}else eq=stars[body];let p=horizontal(eq[0],eq[1],date,lat,lon);return {az:p[0],alt:p[1],illum}}
 let lastAz=null;
-function calculate(){try{let d=getDateUTC(),p=position(d),head=Number($('heading').value);if(!Number.isFinite(head)||head<0||head>=360||!oneDecimal($('heading').value))throw Error('Enter heading from 0.0 to 359.9°, to one decimal place.');lastAz=p.az;window.lastCelestial={date:d,az:p.az,alt:p.alt,body:$('body').value,relative:norm(p.az-head),heading:head};$('az').textContent=p.az.toFixed(1);$('alt').textContent=p.alt.toFixed(1);$('rel').textContent=norm(p.az-head).toFixed(1);$('illum').textContent=p.illum===null?'—':p.illum.toFixed(0)+'%';$('visibility').textContent=p.alt>=0?'Selected body is above the astronomical horizon.':'Selected body is below the astronomical horizon.';updateUTCDisplay();return p}catch(e){alert(e.message);return null}}
+function calculate(){try{let d=getDateUTC(),p=position(d);lastAz=p.az;window.lastCelestial={date:d,az:p.az,alt:p.alt,body:$('body').value};$('az').textContent=p.az.toFixed(1);$('alt').textContent=p.alt.toFixed(1);$('visibility').textContent=p.alt>=0?'Selected body is above the astronomical horizon.':'Selected body is below the astronomical horizon.';updateUTCDisplay();return p}catch(e){alert(e.message);return null}}
 function oneDecimal(value){return /^\d+(\.\d)?$/.test(String(value).trim())}
 function signedDelta(a,b){return norm(a-b+180)-180}
 function signed(x){let a=signedDelta(x,0);return `${Math.abs(a).toFixed(1)}° ${a>=0?'E':'W'}`}
 function errors(){
-  const ghText=$('gyroHeading').value.trim(), mhText=$('magHeading').value.trim(), trueText=$('manualTrue').value.trim(), compassText=$('compass').value.trim(), variationText=$('variation').value.trim();
-  const gh=Number(ghText), mh=Number(mhText), t=Number(trueText), c=Number(compassText), variation=Number(variationText), v=variation*Number($('varDir').value);
+  const ghText=$('gyroHeading').value.trim(), shText=$('magHeading').value.trim(), trueText=$('manualTrue').value.trim(), gbText=$('gyroBearing').value.trim(), variationText=$('variation').value.trim();
+  const gh=Number(ghText), sh=Number(shText), t=Number(trueText), gb=Number(gbText), variation=Number(variationText), v=variation*Number($('varDir').value);
   const validBearing=x=>Number.isFinite(x)&&x>=0&&x<360;
-  if(ghText===''||mhText===''||trueText===''||compassText===''||variationText===''||!validBearing(gh)||!validBearing(mh)||!validBearing(t)||!validBearing(c)||!Number.isFinite(variation)||variation<0||variation>180||![ghText,mhText,trueText,compassText,variationText].every(oneDecimal)){
-    alert('Enter Gyro Heading, Magnetic Heading, True Bearing and Compass Bearing from 0.0° to 359.9°, and Variation from 0.0° to 180.0°, with no more than one decimal place.');return;
+  if([ghText,shText,trueText,gbText,variationText].some(x=>x==='')||![gh,sh,t,gb].every(validBearing)||!Number.isFinite(variation)||variation<0||variation>180||![ghText,shText,trueText,gbText,variationText].every(oneDecimal)){
+    alert('Enter Gyro Heading, Magnetic Heading, True Bearing and Gyro Bearing from 0.0° to 359.9°, and Variation from 0.0° to 180.0°, with no more than one decimal place.');return;
   }
-  const correction=signedDelta(mh,gh);
-  const magnetic=norm(t+correction);
-  const ce=signedDelta(magnetic,c);
-  const dev=signedDelta(ce,v);
-  $('gyroErr').textContent=signed(correction);
-  $('compErr').textContent=signed(ce);
-  $('devErr').textContent=signed(dev);
-  window.lastCompass={gyroHeading:gh,magHeading:mh,trueBearing:t,compassBearing:c,variation:variation*Number($('varDir').value),gyroError:signed(correction),compassError:signed(ce),deviation:signed(dev)};
+  const gyroError=signedDelta(t,gb);
+  const gyroToMagnetic=signedDelta(gh,sh);
+  const magneticBearing=norm(gb-gyroToMagnetic);
+  const compassError=signedDelta(t,magneticBearing);
+  const deviation=signedDelta(compassError,v);
+  $('gyroErr').textContent=signed(gyroError);
+  $('magBearingResult').textContent=magneticBearing.toFixed(1)+'°';
+  $('compErr').textContent=signed(compassError);
+  $('devErr').textContent=signed(deviation);
+  window.lastCompass={gyroHeading:gh,standardHeading:sh,trueBearing:t,gyroBearing:gb,magneticBearing,variation:v,gyroError:signed(gyroError),compassError:signed(compassError),deviation:signed(deviation)};
 }
-function clearErrors(){['gyroHeading','magHeading','manualTrue','compass','variation'].forEach(id=>$(id).value='');$('gyroErr').textContent='—';$('compErr').textContent='—';$('devErr').textContent='—';window.lastCompass=null;}
+function clearErrors(){['gyroHeading','magHeading','manualTrue','gyroBearing','variation'].forEach(id=>$(id).value='');$('gyroErr').textContent='—';$('magBearingResult').textContent='—';$('compErr').textContent='—';$('devErr').textContent='—';window.lastCompass=null;}
 
-
-function readLog(){try{return JSON.parse(localStorage.getItem('marineCelestialLogV13')||'[]')}catch(e){return []}}
-function renderLog(){const rows=readLog();$('logRows').innerHTML=rows.length?rows.map(r=>'<tr>'+r.map(v=>`<td>${String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</td>`).join('')+'</tr>').join(''):'<tr><td colspan="11" style="text-align:left">No observations saved.</td></tr>'}
-function saveLog(){try{const celestial=window.lastCelestial,compass=window.lastCompass;if(!celestial)throw Error('Calculate the observed body in the Azimuth tab first.');if(!compass)throw Error('Complete and calculate the Compass tab first.');const lat=coordinate('latDeg','latMin','latHem',90,'Latitude'),lon=coordinate('lonDeg','lonMin','lonHem',180,'Longitude');const row=[utcStamp(celestial.date),`${Math.abs(lat).toFixed(4)}° ${lat<0?'S':'N'} / ${Math.abs(lon).toFixed(4)}° ${lon<0?'W':'E'}`,compass.gyroHeading.toFixed(1),compass.magHeading.toFixed(1),`${Math.abs(compass.variation).toFixed(1)}° ${compass.variation>=0?'E':'W'}`,celestial.body,norm(celestial.az-Number(String(compass.gyroError).replace('° E','').replace('° W',''))*(String(compass.gyroError).includes('W')?-1:1)).toFixed(1),celestial.az.toFixed(1),compass.gyroError,compass.compassError,compass.deviation];const rows=readLog();rows.unshift(row);localStorage.setItem('marineCelestialLogV13',JSON.stringify(rows));renderLog();alert('Observation saved to Log Book.');}catch(e){alert(e.message)}}
-function clearLog(){if(confirm('Delete all saved Log Book observations from this device?')){localStorage.removeItem('marineCelestialLogV13');renderLog()}}
+function readLog(){try{return JSON.parse(localStorage.getItem('marineCelestialLogV15')||localStorage.getItem('marineCelestialLogV13')||'[]')}catch(e){return []}}
+function renderLog(){const rows=readLog();$('logRows').innerHTML=rows.length?rows.map(r=>'<tr>'+r.map(v=>`<td>${String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</td>`).join('')+'</tr>').join(''):'<tr><td colspan="12" style="text-align:left">No observations saved.</td></tr>'}
+function saveLog(){try{const celestial=window.lastCelestial,compass=window.lastCompass;if(!celestial)throw Error('Calculate the observed body in the Azimuth tab first.');if(!compass)throw Error('Complete and calculate the Compass tab first.');const lat=coordinate('latDeg','latMin','latHem',90,'Latitude'),lon=coordinate('lonDeg','lonMin','lonHem',180,'Longitude');const row=[utcStamp(celestial.date),`${Math.abs(lat).toFixed(4)}° ${lat<0?'S':'N'} / ${Math.abs(lon).toFixed(4)}° ${lon<0?'W':'E'}`,compass.gyroHeading.toFixed(1),compass.standardHeading.toFixed(1),`${Math.abs(compass.variation).toFixed(1)}° ${compass.variation>=0?'E':'W'}`,celestial.body,compass.gyroBearing.toFixed(1),celestial.az.toFixed(1),compass.magneticBearing.toFixed(1),compass.gyroError,compass.compassError,compass.deviation];const rows=readLog();rows.unshift(row);localStorage.setItem('marineCelestialLogV15',JSON.stringify(rows));renderLog();alert('Observation saved to Log Book.');}catch(e){alert(e.message)}}
+function clearLog(){if(confirm('Delete all saved Log Book observations from this device?')){localStorage.removeItem('marineCelestialLogV15');localStorage.removeItem('marineCelestialLogV13');renderLog()}}
 
 function hourly(){try{
   const dateText=$('date').value, startText=$('predStart').value, intervalText=$('predInterval').value.trim(), off=selectedOffset();
@@ -281,8 +282,8 @@ function calculateEvents(){
 $('calcEvents').onclick=calculateEvents;
 
 
-$('calc').onclick=calculate;$('calcError').onclick=errors;$('clearError').onclick=clearErrors;$('makeTable').onclick=hourly;$('saveLog').onclick=saveLog;$('clearLog').onclick=clearLog;$('updateUTC').onclick=updateUTCDisplay;
-$('time').addEventListener('change',()=>{$('predStart').value=$('time').value;updateUTCDisplay()});$('date').addEventListener('change',updateUTCDisplay);$('tz').addEventListener('change',updateUTCDisplay);
+$('calc').onclick=calculate;$('calcError').onclick=errors;$('clearError').onclick=clearErrors;$('makeTable').onclick=hourly;$('saveLog').onclick=saveLog;$('clearLog').onclick=clearLog;
+$('time').addEventListener('input',()=>{$('predStart').value=$('time').value;updateUTCDisplay()});$('date').addEventListener('input',updateUTCDisplay);$('tz').addEventListener('input',updateUTCDisplay);
 $('now').onclick=()=>{let d=new Date(),off=-d.getTimezoneOffset()/60,local=new Date(d.getTime()-d.getTimezoneOffset()*60000);$('date').value=local.toISOString().slice(0,10);$('time').value=local.toISOString().slice(11,16);$('predStart').value=$('time').value;$('tz').value=off;updateUTCDisplay()};
 let n=new Date(),local=new Date(n.getTime()-n.getTimezoneOffset()*60000);$('date').value=local.toISOString().slice(0,10);$('time').value=local.toISOString().slice(11,16);$('tz').value=-n.getTimezoneOffset()/60;$('predStart').value=$('time').value;updateUTCDisplay();renderLog();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
